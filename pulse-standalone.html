@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pulse">
+<meta name="theme-color" content="#0B0B14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237C3AED'/%3E%3Cstop offset='100%25' stop-color='%23EC4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230B0B14'/%3E%3Cpath d='M15 55 L35 55 L42 30 L55 75 L65 45 L72 55 L85 55' stroke='url(%23g)' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237C3AED'/%3E%3Cstop offset='100%25' stop-color='%23EC4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230B0B14'/%3E%3Cpath d='M15 55 L35 55 L42 30 L55 75 L65 45 L72 55 L85 55' stroke='url(%23g)' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Pulse — Activity Insights</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    color:#fff;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+    background:#0B0B14;
+  }
+  .bg{position:fixed; inset:0; z-index:-1; overflow:hidden; background:#0B0B14;}
+  .blob{position:absolute; border-radius:50%; filter:blur(70px); opacity:0.55; will-change:transform;}
+  .b1{width:480px;height:480px; background:#7C3AED; top:-150px; left:-100px; animation:float1 22s ease-in-out infinite;}
+  .b2{width:420px;height:420px; background:#2563EB; bottom:-120px; right:-100px; animation:float2 26s ease-in-out infinite;}
+  .b3{width:380px;height:380px; background:#EC4899; bottom:10%; left:-80px; animation:float3 19s ease-in-out infinite;}
+  .b4{width:360px;height:360px; background:#06B6D4; top:30%; right:-100px; animation:float1 24s ease-in-out infinite reverse;}
+  @keyframes float1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(60px,40px) scale(1.1);}}
+  @keyframes float2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-50px,-60px) scale(1.08);}}
+  @keyframes float3{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(40px,-50px) scale(0.95);}}
+
+  .wrap{max-width:540px;margin:0 auto;padding:22px 16px 70px;position:relative;z-index:1;}
+  header{margin-bottom:20px;}
+  .eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,0.5);font-weight:600;margin-bottom:5px;}
+  h1{font-size:24px;margin:0 0 4px;font-weight:700;letter-spacing:-0.4px;}
+  .subtitle{font-size:13px;color:rgba(255,255,255,0.55);}
+
+  .glass{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(26px) saturate(180%);
+    -webkit-backdrop-filter:blur(26px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.12);
+    position:relative;
+  }
+  .glass h2{font-size:13px;font-weight:700;margin:0 0 13px;display:flex;align-items:center;justify-content:space-between;color:rgba(255,255,255,0.92);}
+  .glass h2 .muted{font-size:11px;font-weight:500;color:rgba(255,255,255,0.45);}
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px;}
+  .chip{padding:7px 13px;border-radius:20px;font-size:13px;background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); cursor:pointer;color:rgba(255,255,255,0.7); transition:all .15s; backdrop-filter:blur(10px);}
+  .chip.active{color:#fff;border-color:rgba(255,255,255,0.4); box-shadow:0 0 0 1px rgba(255,255,255,0.15), 0 4px 14px rgba(0,0,0,0.3);}
+
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+  .row label{font-size:12px;color:rgba(255,255,255,0.55);width:60px;flex-shrink:0;}
+  .row input[type=number], .row input[type=text]{flex:1;border:1px solid rgba(255,255,255,0.15);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;color:#fff;background:rgba(255,255,255,0.06);}
+  .now-btn{border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.75); border-radius:8px; padding:8px 11px; font-size:11.5px; cursor:pointer; font-family:inherit; flex-shrink:0;}
+  .log-btn{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg, rgba(124,58,237,0.9), rgba(37,99,235,0.9));color:#fff;font-size:14.5px;font-weight:600;cursor:pointer;margin-top:4px;font-family:inherit;box-shadow:0 4px 18px rgba(124,58,237,0.35);}
+  .log-btn:active{opacity:0.85;}
+
+  .timeline{display:flex;gap:2px;height:34px;border-radius:8px;overflow:hidden;margin-bottom:8px;}
+  .seg{flex:1;background:rgba(255,255,255,0.07);}
+  .tl-labels{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.4);}
+
+  .cat-card{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,0.08);}
+  .cat-card:first-child{border-top:none;padding-top:0;}
+  .ring{width:40px;height:40px;border-radius:50%;flex-shrink:0;position:relative;margin-top:2px;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:rgba(255,255,255,0.1);stroke-width:4;}
+  .ring-fg{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dasharray .3s;}
+  .cat-info{flex:1;min-width:0;}
+  .cat-name{font-size:13.5px;font-weight:600;}
+  .cat-sub{font-size:11.5px;color:rgba(255,255,255,0.5);margin-top:1px;}
+  .cat-predict{font-size:11px;margin-top:4px;font-weight:600;}
+  .cat-consistency{font-size:10.5px;margin-top:3px;color:rgba(255,255,255,0.45);}
+  .streak-tag{font-size:11px;color:#FDBA74;display:flex;align-items:center;gap:3px;flex-shrink:0;margin-top:3px;}
+
+  .review-summary{font-size:13.5px;line-height:1.55;color:rgba(255,255,255,0.88);margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);}
+  .review-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;}
+  .review-name{flex:1;color:rgba(255,255,255,0.85);}
+  .review-change{font-size:11.5px;font-weight:600;}
+  .change-up{color:#4ADE80;}
+  .change-down{color:#FB7185;}
+  .change-flat{color:rgba(255,255,255,0.4);}
+
+  .entry-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;}
+  .entry-row:first-child{border-top:none;padding-top:0;}
+  .entry-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+  .entry-info{flex:1;color:rgba(255,255,255,0.85);}
+  .entry-meta{font-size:11px;color:rgba(255,255,255,0.4);}
+  .entry-note{font-size:11.5px;color:rgba(255,255,255,0.6);margin-top:2px;font-style:italic;}
+  .del-btn{background:none;border:none;color:rgba(255,255,255,0.35);cursor:pointer;font-size:14px;padding:4px;}
+  .empty-note{font-size:12.5px;color:rgba(255,255,255,0.4);font-style:italic;}
+  .search-box{width:100%;border:1px solid rgba(255,255,255,0.15);border-radius:9px;padding:8px 11px;font-size:13px;font-family:inherit;color:#fff;background:rgba(255,255,255,0.06);margin-bottom:10px;}
+
+  .sugg{display:flex;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,0.08);font-size:13.5px;line-height:1.45;color:rgba(255,255,255,0.85);}
+  .sugg:first-child{border-top:none;padding-top:0;}
+  .sugg .icon{flex-shrink:0;font-size:14px;margin-top:1px;}
+  .sugg b{color:#fff;}
+
+  .heatgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .heatcell{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,0.06);}
+
+  .cat-manage-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+  .cat-manage-row input[type=color]{width:26px;height:26px;border:none;border-radius:50%;padding:0;cursor:pointer;background:none;}
+  .cat-manage-row input[type=text]{flex:1.4;border:1px solid rgba(255,255,255,0.15);border-radius:7px;padding:7px 9px;font-size:12.5px;font-family:inherit;background:rgba(255,255,255,0.06);color:#fff;}
+  .cat-manage-row input[type=number]{width:54px;border:1px solid rgba(255,255,255,0.15);border-radius:7px;padding:7px 6px;font-size:12.5px;font-family:inherit;background:rgba(255,255,255,0.06);color:#fff;}
+  .cat-manage-row .gh{font-size:10.5px;color:rgba(255,255,255,0.4);}
+  .add-cat-row{display:flex;gap:8px;margin-top:8px;}
+  .add-cat-row input[type=text]{flex:1;border:1px dashed rgba(255,255,255,0.2);border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;background:rgba(255,255,255,0.04);color:#fff;}
+  .add-cat-row button{border:none;background:rgba(255,255,255,0.12);border-radius:8px;padding:0 15px;font-size:13px;cursor:pointer;color:#fff;}
+
+  .toggle-link{font-size:12px;color:rgba(255,255,255,0.45);text-decoration:underline;cursor:pointer;text-align:right;display:block;margin-top:6px;}
+  ::placeholder{color:rgba(255,255,255,0.35);}
+  input:focus{outline:none;border-color:rgba(255,255,255,0.4);}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="todayDate">—</div>
+    <h1>Pulse</h1>
+    <div class="subtitle">Log it. See the pattern. Adjust before the week ends.</div>
+  </header>
+
+  <div class="glass">
+    <h2>Log an hour</h2>
+    <div class="chip-row" id="catChips"></div>
+    <div class="row">
+      <label>Hour</label>
+      <input type="number" id="hourInput" min="0" max="23">
+      <button class="now-btn" id="nowBtn">now</button>
+    </div>
+    <div class="row">
+      <label>Minutes</label>
+      <input type="number" id="minInput" min="5" max="180" step="5" value="30">
+    </div>
+    <div class="row">
+      <label>Note</label>
+      <input type="text" id="noteInput" placeholder="optional — what did you do?">
+    </div>
+    <button class="log-btn" id="logBtn">Log activity</button>
+  </div>
+
+  <div class="glass">
+    <h2>Today <span class="muted" id="todayTotal"></span></h2>
+    <div class="timeline" id="timeline"></div>
+    <div class="tl-labels"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>
+  </div>
+
+  <div class="glass">
+    <h2>Weekly goals <span class="muted">progress · projection</span></h2>
+    <div id="goalCards"></div>
+  </div>
+
+  <div class="glass">
+    <h2>Weekly review <span class="muted" id="reviewRange"></span></h2>
+    <div class="review-summary" id="reviewSummary"></div>
+    <div id="reviewRows"></div>
+  </div>
+
+  <div class="glass">
+    <h2>Suggestions</h2>
+    <div id="suggestions"></div>
+  </div>
+
+  <div class="glass">
+    <h2>Last 28 days</h2>
+    <div class="heatgrid" id="heatgrid"></div>
+  </div>
+
+  <div class="glass">
+    <h2>Recent entries <span class="muted" id="entryCount"></span></h2>
+    <input type="text" class="search-box" id="searchBox" placeholder="search notes or categories...">
+    <div id="entryList"></div>
+  </div>
+
+  <div class="glass" id="manageCard" style="display:none;">
+    <h2>Manage categories <span class="muted">name · color · weekly goal (hrs)</span></h2>
+    <div id="catManageList"></div>
+    <div class="add-cat-row">
+      <input type="text" id="newCatName" placeholder="New category">
+      <button id="addCatBtn">Add</button>
+    </div>
+  </div>
+  <span class="toggle-link" id="manageToggle">manage categories</span>
+</div>
+
+<script>
+const DEFAULT_CATEGORIES = [
+  {id:'dsa', name:'DSA', color:'#818CF8', goalHours:7},
+  {id:'webdev', name:'Web Dev', color:'#38BDF8', goalHours:5},
+  {id:'oss', name:'Open Source', color:'#FBBF24', goalHours:4},
+  {id:'music', name:'Music', color:'#F472B6', goalHours:3},
+];
+
+let categories = DEFAULT_CATEGORIES.slice();
+let entries = [];
+let selectedCatId = null;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function dateStr(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function todayStr(){ return dateStr(new Date()); }
+function dateOffset(n){ const d=new Date(); d.setDate(d.getDate()-n); return dateStr(d); }
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem('pulse-tracker-data');
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed.categories && parsed.categories.length) categories = parsed.categories;
+      if(parsed.entries) entries = parsed.entries;
+    }
+  }catch(e){ console.error('load failed', e); }
+  selectedCatId = categories[0] ? categories[0].id : null;
+}
+function saveData(){
+  try{ localStorage.setItem('pulse-tracker-data', JSON.stringify({categories, entries})); }
+  catch(e){ console.error('save failed', e); }
+}
+
+function catById(id){ return categories.find(c=>c.id===id); }
+function entriesForDate(date){ return entries.filter(e=>e.date===date); }
+
+function minutesByCategory(days){
+  const map = {}; categories.forEach(c=>map[c.id]=0);
+  for(let i=0;i<days;i++){ entriesForDate(dateOffset(i)).forEach(e=>{ map[e.categoryId]=(map[e.categoryId]||0)+e.minutes; }); }
+  return map;
+}
+function lastLoggedDaysAgo(catId){
+  for(let i=0;i<60;i++){ if(entriesForDate(dateOffset(i)).some(e=>e.categoryId===catId)) return i; }
+  return null;
+}
+function streakFor(catId){
+  let s=0;
+  for(let i=0;i<365;i++){ if(entriesForDate(dateOffset(i)).some(e=>e.categoryId===catId)) s++; else break; }
+  return s;
+}
+function maxStreakFor(catId){
+  const dateSet = new Set(entries.filter(e=>e.categoryId===catId).map(e=>e.date));
+  const datesArr = Array.from(dateSet).sort();
+  let longest=0,current=0,prev=null;
+  for(const d of datesArr){
+    if(prev){ const diffDays = Math.round((new Date(d) - new Date(prev))/86400000); current = (diffDays===1) ? current+1 : 1; }
+    else current=1;
+    longest=Math.max(longest,current); prev=d;
+  }
+  return longest;
+}
+function hourBucket(h){
+  if(h>=5&&h<=11) return 'morning';
+  if(h>=12&&h<=16) return 'afternoon';
+  if(h>=17&&h<=20) return 'evening';
+  return 'late night';
+}
+function bestTimeForCategory(catId){
+  const counts={morning:0,afternoon:0,evening:0,'late night':0}; let total=0;
+  entries.filter(e=>e.categoryId===catId).forEach(e=>{ counts[hourBucket(e.hour)]++; total++; });
+  if(total<3) return null;
+  let best=null,max=0;
+  for(const k in counts){ if(counts[k]>max){max=counts[k];best=k;} }
+  return (max/total>=0.5) ? best : null;
+}
+
+/* ---- calendar-week helpers (Mon–Sun) ---- */
+function weekDates(offsetWeeks){
+  const now = new Date();
+  const day = now.getDay();
+  const diffToMonday = (day===0?-6:1-day);
+  const monday = new Date(now);
+  monday.setDate(now.getDate()+diffToMonday-offsetWeeks*7);
+  const dates=[];
+  for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); dates.push(dateStr(d)); }
+  return dates;
+}
+function minutesForCatInDates(catId, dates){
+  return dates.reduce((sum,d)=> sum + entriesForDate(d).filter(e=>e.categoryId===catId).reduce((a,e)=>a+e.minutes,0), 0);
+}
+function totalMinutesInDates(dates){
+  return dates.reduce((sum,d)=> sum + entriesForDate(d).reduce((a,e)=>a+e.minutes,0), 0);
+}
+function daysElapsedThisWeek(){
+  const dates = weekDates(0);
+  const idx = dates.indexOf(todayStr());
+  return idx>=0 ? idx+1 : 7;
+}
+
+/* ---- goal prediction ---- */
+function predictGoal(catId){
+  const dates = weekDates(0);
+  const elapsed = daysElapsedThisWeek();
+  const soFar = minutesForCatInDates(catId, dates.slice(0, elapsed));
+  const pace = soFar / elapsed;
+  const projected = pace * 7;
+  return { soFar, projected, elapsed };
+}
+
+/* ---- consistency score (last 7 days, low variance = high score) ---- */
+function consistencyScore(catId){
+  const dates = Array.from({length:7},(_,i)=>dateOffset(6-i));
+  const vals = dates.map(d=> entriesForDate(d).filter(e=>e.categoryId===catId).reduce((a,e)=>a+e.minutes,0));
+  const mean = vals.reduce((a,b)=>a+b,0)/7;
+  if(mean===0) return null;
+  const variance = vals.reduce((a,v)=>a+Math.pow(v-mean,2),0)/7;
+  const stdDev = Math.sqrt(variance);
+  return Math.max(0, Math.min(100, Math.round(100*(1-(stdDev/mean)))));
+}
+
+/* ---- smart recovery plan ---- */
+function recoveryPlan(cat){
+  const goalMin = (cat.goalHours||0)*60;
+  if(goalMin<=0) return null;
+  const dates = weekDates(0);
+  const elapsed = daysElapsedThisWeek();
+  const soFarIncludingToday = minutesForCatInDates(cat.id, dates.slice(0, elapsed));
+  const remaining = goalMin - soFarIncludingToday;
+  if(remaining<=0) return null;
+  const daysLeftAfterToday = 7 - elapsed;
+  const round5 = n => Math.max(5, Math.round(n/5)*5);
+  if(daysLeftAfterToday<=0){
+    return { todayMin: round5(remaining), tomorrowMin:0, lastDay:true };
+  }
+  const perDay = remaining/(daysLeftAfterToday+1);
+  return { todayMin: round5(perDay), tomorrowMin: round5(perDay), lastDay:false };
+}
+
+function fmtHrs(min){ return Math.round(min/6)/10; }
+
+function renderChips(){
+  const wrap=document.getElementById('catChips'); wrap.innerHTML='';
+  categories.forEach(c=>{
+    const chip=document.createElement('div');
+    chip.className='chip'+(c.id===selectedCatId?' active':'');
+    chip.textContent=c.name;
+    if(c.id===selectedCatId) chip.style.background=c.color+'cc';
+    chip.onclick=()=>{ selectedCatId=c.id; renderChips(); };
+    wrap.appendChild(chip);
+  });
+}
+
+function renderTimeline(){
+  const tl=document.getElementById('timeline'); tl.innerHTML='';
+  const todays=entriesForDate(todayStr()); let totalMin=0;
+  for(let h=0;h<24;h++){
+    const seg=document.createElement('div'); seg.className='seg';
+    const match=todays.find(e=>e.hour===h);
+    if(match){ const cat=catById(match.categoryId); if(cat){ seg.style.background=cat.color; seg.title=`${cat.name} · ${match.minutes}m`; } totalMin+=match.minutes; }
+    tl.appendChild(seg);
+  }
+  document.getElementById('todayTotal').textContent = totalMin>0 ? `· ${fmtHrs(totalMin)}h logged` : '';
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'});
+}
+
+function renderGoalCards(){
+  const wrap=document.getElementById('goalCards'); wrap.innerHTML='';
+  categories.forEach(c=>{
+    const goalMin=(c.goalHours||0)*60;
+    const {soFar, projected} = predictGoal(c.id);
+    const pct = goalMin>0 ? Math.min(1, soFar/goalMin) : 0;
+    const circumference = 2*Math.PI*16;
+    const dash = circumference*pct;
+    const streak = streakFor(c.id);
+    const consistency = consistencyScore(c.id);
+
+    let predictText = '';
+    if(goalMin>0){
+      const projPct = Math.round((projected/goalMin)*100);
+      if(projected >= goalMin){
+        const overHrs = fmtHrs(projected-goalMin);
+        predictText = `<div class="cat-predict" style="color:#4ADE80">On track to exceed goal${overHrs>0?` by ${overHrs}h`:''}</div>`;
+      } else {
+        const color = projPct>=70 ? '#FBBF24' : '#FB7185';
+        predictText = `<div class="cat-predict" style="color:${color}">Projected ${projPct}% of goal at current pace</div>`;
+      }
+    }
+    const consistText = consistency!==null ? `<div class="cat-consistency">${consistency}% consistent this week</div>` : '';
+
+    const card=document.createElement('div');
+    card.className='cat-card';
+    card.innerHTML = `
+      <div class="ring">
+        <svg width="40" height="40">
+          <circle class="ring-bg" cx="20" cy="20" r="16"></circle>
+          <circle class="ring-fg" cx="20" cy="20" r="16" stroke="${c.color}" stroke-dasharray="${dash} ${circumference}"></circle>
+        </svg>
+      </div>
+      <div class="cat-info">
+        <div class="cat-name">${c.name}</div>
+        <div class="cat-sub">${fmtHrs(soFar)}h ${goalMin>0 ? '/ '+c.goalHours+'h goal' : '(no goal set)'}</div>
+        ${predictText}
+        ${consistText}
+      </div>
+      ${streak>0 ? `<div class="streak-tag">🔥 ${streak}</div>` : ''}
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function renderWeeklyReview(){
+  const thisWeekDates = weekDates(0).slice(0, daysElapsedThisWeek());
+  const lastWeekDates = weekDates(1);
+  const totalThis = totalMinutesInDates(thisWeekDates);
+  const totalLast = totalMinutesInDates(lastWeekDates);
+  const pctChange = totalLast>0 ? Math.round(((totalThis-totalLast)/totalLast)*100) : null;
+  const longestStreak = Math.max(0, ...categories.map(c=>maxStreakFor(c.id)));
+
+  const bucketCounts={morning:0,afternoon:0,evening:0,'late night':0};
+  thisWeekDates.forEach(d=> entriesForDate(d).forEach(e=> bucketCounts[hourBucket(e.hour)]++));
+  let commonBucket=null, maxB=0;
+  for(const k in bucketCounts){ if(bucketCounts[k]>maxB){ maxB=bucketCounts[k]; commonBucket=k; } }
+
+  const range = weekDates(0);
+  document.getElementById('reviewRange').textContent = `${range[0]} → ${range[6]}`;
+
+  let summary = '';
+  if(totalThis===0){
+    summary = `Nothing logged yet this week — log your first session to start building this review.`;
+  } else {
+    summary = `You've logged <b>${fmtHrs(totalThis)}h</b> so far this week`;
+    if(pctChange!==null) summary += ` (<b>${pctChange>=0?'+':''}${pctChange}%</b> vs last week)`;
+    summary += longestStreak>0 ? `, your longest streak is <b>${longestStreak} days</b>` : '';
+    summary += commonBucket ? `, and you're most active during <b>${commonBucket}</b>.` : '.';
+  }
+  document.getElementById('reviewSummary').innerHTML = summary;
+
+  const rowsWrap = document.getElementById('reviewRows');
+  rowsWrap.innerHTML='';
+  categories.forEach(c=>{
+    const thisM = minutesForCatInDates(c.id, thisWeekDates);
+    const lastM = minutesForCatInDates(c.id, lastWeekDates);
+    let changeHtml = '<span class="review-change change-flat">no data yet</span>';
+    if(lastM>0){
+      const change = Math.round(((thisM-lastM)/lastM)*100);
+      const cls = change>5 ? 'change-up' : change<-5 ? 'change-down' : 'change-flat';
+      const arrow = change>5 ? '↑' : change<-5 ? '↓' : '→';
+      changeHtml = `<span class="review-change ${cls}">${arrow} ${change>=0?'+':''}${change}%</span>`;
+    } else if(thisM>0){
+      changeHtml = `<span class="review-change change-up">new this week</span>`;
+    }
+    const row=document.createElement('div'); row.className='review-row';
+    row.innerHTML = `<div class="dot" style="width:8px;height:8px;border-radius:50%;background:${c.color};flex-shrink:0;"></div><div class="review-name">${c.name} · ${fmtHrs(thisM)}h</div>${changeHtml}`;
+    rowsWrap.appendChild(row);
+  });
+}
+
+function renderSuggestions(){
+  const wrap=document.getElementById('suggestions');
+  const list=[];
+  const weekMap=minutesByCategory(7);
+  const values=categories.map(c=>weekMap[c.id]||0);
+  const maxV=Math.max(...values,0), minV=Math.min(...values,0);
+
+  categories.forEach(c=>{
+    const days=lastLoggedDaysAgo(c.id);
+    const plan = recoveryPlan(c);
+    if(days===null){
+      list.push({icon:'○', text:`No sessions logged yet for <b>${c.name}</b> — start whenever you're ready.`, p:1});
+    } else if(days>=2 && plan){
+      const tomorrowPart = plan.lastDay ? '' : ` and ~${plan.tomorrowMin} min tomorrow`;
+      list.push({icon:'⚠', text:`<b>${c.name}</b> is behind pace. Do ~${plan.todayMin} min today${tomorrowPart} to get back on track for your ${c.goalHours}h goal.`, p:5});
+    } else if(days>=3){
+      list.push({icon:'⚠', text:`<b>${c.name}</b> hasn't been touched in <b>${days} days</b>. Even 20 minutes today keeps it alive.`, p:3});
+    }
+  });
+
+  if(maxV>0 && maxV>minV*2.5 && maxV>=60){
+    const top=categories[values.indexOf(maxV)], low=categories[values.indexOf(minV)];
+    if(top && low && top.id!==low.id) list.push({icon:'⚖', text:`This week leaned hard into <b>${top.name}</b> over <b>${low.name}</b>. Tomorrow could swing the other way.`, p:2});
+  }
+
+  categories.forEach(c=>{
+    const best=bestTimeForCategory(c.id);
+    if(best) list.push({icon:'◐', text:`<b>${c.name}</b> tends to happen in the <b>${best}</b> for you — lean into that instead of fighting it.`, p:0});
+  });
+
+  const now=new Date();
+  const loggedToday=new Set(entriesForDate(todayStr()).map(e=>e.categoryId));
+  if(now.getHours()>=18 && loggedToday.size<=Math.floor(categories.length/2) && categories.length>0){
+    list.push({icon:'◑', text:`Evening check-in: only <b>${loggedToday.size}/${categories.length}</b> categories logged today.`, p:4});
+  }
+
+  list.sort((a,b)=>b.p-a.p);
+  wrap.innerHTML='';
+  if(list.length===0){ wrap.innerHTML=`<div class="sugg"><span class="empty-note">Log a few sessions and patterns will show up here.</span></div>`; return; }
+  list.slice(0,5).forEach(s=>{
+    const div=document.createElement('div'); div.className='sugg';
+    div.innerHTML=`<span class="icon">${s.icon}</span><span>${s.text}</span>`;
+    wrap.appendChild(div);
+  });
+}
+
+function renderHeatmap(){
+  const grid=document.getElementById('heatgrid'); grid.innerHTML='';
+  const today=todayStr();
+  for(let i=27;i>=0;i--){
+    const d=dateOffset(i);
+    const dayEntries=entriesForDate(d);
+    const loggedCats=new Set(dayEntries.map(e=>e.categoryId)).size;
+    const ratio = categories.length ? loggedCats/categories.length : 0;
+    const cell=document.createElement('div'); cell.className='heatcell';
+    cell.title=`${d}: ${loggedCats}/${categories.length} categories`;
+    if(ratio>0){ cell.style.background = `rgba(124,58,237,${0.25+ratio*0.6})`; }
+    if(d===today) cell.style.boxShadow='0 0 0 1.5px rgba(255,255,255,0.5)';
+    grid.appendChild(cell);
+  }
+}
+
+let searchQuery = '';
+function renderEntryList(){
+  const wrap=document.getElementById('entryList');
+  let sorted=[...entries].sort((a,b)=>b.ts-a.ts);
+  if(searchQuery.trim()){
+    const q = searchQuery.trim().toLowerCase();
+    sorted = sorted.filter(e=>{
+      const cat = catById(e.categoryId);
+      const catName = cat ? cat.name.toLowerCase() : '';
+      const note = (e.note||'').toLowerCase();
+      return catName.includes(q) || note.includes(q);
+    });
+  }
+  document.getElementById('entryCount').textContent = entries.length ? `· ${entries.length} total` : '';
+  sorted = sorted.slice(0,10);
+  wrap.innerHTML='';
+  if(sorted.length===0){ wrap.innerHTML=`<div class="empty-note">${searchQuery? 'No matching entries.' : 'Nothing logged yet.'}</div>`; return; }
+  sorted.forEach(e=>{
+    const cat=catById(e.categoryId);
+    const row=document.createElement('div'); row.className='entry-row';
+    const hourLabel = e.hour===0?'12am':e.hour<12?e.hour+'am':e.hour===12?'12pm':(e.hour-12)+'pm';
+    row.innerHTML = `
+      <div class="entry-dot" style="background:${cat?cat.color:'#888'}"></div>
+      <div class="entry-info">${cat?cat.name:'(deleted)'} <span class="entry-meta">· ${e.minutes}m · ${hourLabel} · ${e.date===todayStr()?'today':e.date}</span>
+      ${e.note ? `<div class="entry-note">"${e.note}"</div>` : ''}
+      </div>
+      <button class="del-btn" data-id="${e.id}">✕</button>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.onclick=(ev)=>{ entries = entries.filter(e=>e.id!==ev.target.dataset.id); saveData(); renderAll(); };
+  });
+}
+
+function renderCatManage(){
+  const wrap=document.getElementById('catManageList'); wrap.innerHTML='';
+  categories.forEach(c=>{
+    const row=document.createElement('div'); row.className='cat-manage-row';
+    row.innerHTML = `
+      <input type="color" value="${c.color}" data-id="${c.id}" class="colorInput">
+      <input type="text" value="${c.name}" data-id="${c.id}" class="nameInput">
+      <input type="number" value="${c.goalHours||0}" min="0" max="40" data-id="${c.id}" class="goalInput">
+      <span class="gh">h/wk</span>
+      <button class="del-btn delBtn" data-id="${c.id}">✕</button>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('.colorInput').forEach(inp=>{ inp.onchange=(e)=>{ const c=catById(e.target.dataset.id); if(c){c.color=e.target.value; saveData(); renderAll();} }; });
+  wrap.querySelectorAll('.nameInput').forEach(inp=>{ inp.onchange=(e)=>{ const c=catById(e.target.dataset.id); if(c){c.name=e.target.value; saveData(); renderAll();} }; });
+  wrap.querySelectorAll('.goalInput').forEach(inp=>{ inp.onchange=(e)=>{ const c=catById(e.target.dataset.id); if(c){c.goalHours=parseFloat(e.target.value)||0; saveData(); renderAll();} }; });
+  wrap.querySelectorAll('.delBtn').forEach(btn=>{
+    btn.onclick=(e)=>{
+      const id=e.target.dataset.id;
+      categories=categories.filter(c=>c.id!==id);
+      entries=entries.filter(en=>en.categoryId!==id);
+      if(selectedCatId===id) selectedCatId=categories[0]?categories[0].id:null;
+      saveData(); renderAll();
+    };
+  });
+}
+
+function renderAll(){
+  renderChips(); renderTimeline(); renderGoalCards(); renderWeeklyReview();
+  renderSuggestions(); renderHeatmap(); renderEntryList(); renderCatManage();
+}
+
+document.getElementById('hourInput').value = new Date().getHours();
+document.getElementById('nowBtn').onclick = ()=>{ document.getElementById('hourInput').value = new Date().getHours(); };
+
+document.getElementById('logBtn').onclick = ()=>{
+  if(!selectedCatId) return;
+  const hour=parseInt(document.getElementById('hourInput').value,10);
+  const minutes=parseInt(document.getElementById('minInput').value,10);
+  const note=document.getElementById('noteInput').value.trim();
+  if(isNaN(hour)||hour<0||hour>23||isNaN(minutes)||minutes<=0) return;
+  entries.push({ id:'e'+Date.now().toString(36), categoryId:selectedCatId, date:todayStr(), hour, minutes, note, ts:Date.now() });
+  document.getElementById('noteInput').value='';
+  saveData(); renderAll();
+};
+
+document.getElementById('searchBox').oninput = (e)=>{ searchQuery = e.target.value; renderEntryList(); };
+
+document.getElementById('addCatBtn').onclick = ()=>{
+  const input=document.getElementById('newCatName');
+  const name=input.value.trim(); if(!name) return;
+  const palette=['#818CF8','#38BDF8','#FBBF24','#F472B6','#34D399','#A78BFA','#FB7185','#2DD4BF'];
+  const color=palette[categories.length % palette.length];
+  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36);
+  categories.push({id,name,color,goalHours:0});
+  input.value=''; saveData(); renderAll();
+};
+
+document.getElementById('manageToggle').onclick = ()=>{
+  const card=document.getElementById('manageCard');
+  card.style.display = card.style.display==='none' ? 'block':'none';
+};
+
+(function init(){ loadData(); renderAll(); })();
+</script>
+</body>
+</html>
